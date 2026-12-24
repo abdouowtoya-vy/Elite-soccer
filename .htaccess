@@ -1,0 +1,6 @@
+# Sécurité pour les hébergements où la racine web ne peut pas pointer sur public/ :
+# tout est redirigé vers public/, et config/, src/, database/, bin/, docs/ sont inaccessibles.
+RewriteEngine On
+RewriteRule ^(config|src|database|bin|docs)(/|$) - [F,L]
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ public/$1 [L]

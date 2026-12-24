@@ -1,0 +1,417 @@
+/* =====================================================================
+   ELITE SOCCER — Feuille de style publique
+   Mobile d'abord · identité « terrain de nuit » : vert profond, lignes
+   blanches, accent citron.
+   ===================================================================== */
+
+:root {
+    --green-900: #062a1f;
+    --green-800: #0b3d2e;
+    --green-700: #0f5139;
+    --green-600: #136b4a;
+    --accent: #d7f94b;
+    --accent-dark: #b9dc2c;
+    --white: #ffffff;
+    --ink: #0f1d17;
+    --muted: #5b6b63;
+    --line: #e3e9e5;
+    --bg: #f5f7f4;
+    --danger: #e5484d;
+    --whatsapp: #25d366;
+
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 10px 30px rgba(6, 42, 31, .12);
+    --font-display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --header-h: 68px;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: .02em; line-height: 1; margin: 0; }
+h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+h3 { font-size: 1.8rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.container { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
+.muted { color: var(--muted); }
+.eyebrow {
+    margin: 0 0 .6rem;
+    font-size: .8rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--green-600);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    padding: .8rem 1.4rem;
+    border: 2px solid transparent; border-radius: 999px;
+    font: 600 1rem/1.2 var(--font-body);
+    text-decoration: none; cursor: pointer;
+    transition: transform .2s ease, background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-sm { padding: .5rem 1rem; font-size: .9rem; }
+.btn-lg { padding: 1rem 1.8rem; font-size: 1.05rem; }
+.btn-block { width: 100%; }
+.btn-accent { background: var(--accent); color: var(--green-900); box-shadow: 0 6px 20px rgba(215, 249, 75, .3); }
+.btn-accent:hover:not(:disabled) { background: var(--accent-dark); }
+.btn-ghost { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, .55); }
+.btn-ghost:hover { background: rgba(255, 255, 255, .1); }
+.btn-outline { background: transparent; color: var(--green-800); border-color: var(--green-800); }
+.btn-outline:hover { background: var(--green-800); color: var(--white); }
+.btn-whatsapp { background: var(--whatsapp); color: #06301a; }
+
+/* ---------- En-tête ---------- */
+.site-header {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    height: var(--header-h);
+    background: rgba(6, 42, 31, .85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.brand {
+    display: flex; align-items: center; gap: .6rem;
+    font-family: var(--font-display); font-size: 1.7rem; letter-spacing: .06em;
+    color: var(--white); text-decoration: none;
+}
+.brand strong { color: var(--accent); font-weight: 400; }
+.main-nav { display: flex; align-items: center; gap: 1.6rem; }
+.main-nav a:not(.btn) {
+    color: rgba(255, 255, 255, .85); text-decoration: none; font-weight: 500; font-size: .95rem;
+    position: relative;
+}
+.main-nav a:not(.btn)::after {
+    content: ""; position: absolute; left: 0; right: 100%; bottom: -4px; height: 2px;
+    background: var(--accent); transition: right .25s ease;
+}
+.main-nav a:not(.btn):hover::after { right: 0; }
+.nav-toggle { display: none; }
+
+@media (max-width: 820px) {
+    .nav-toggle {
+        display: flex; flex-direction: column; gap: 5px;
+        background: none; border: 0; padding: .5rem; cursor: pointer;
+    }
+    .nav-toggle span { width: 24px; height: 2px; background: var(--white); transition: transform .25s, opacity .25s; }
+    .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .main-nav {
+        position: absolute; top: var(--header-h); left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 0;
+        padding: .5rem 1.25rem 1.25rem;
+        background: var(--green-900);
+        transform: translateY(-8px); opacity: 0; visibility: hidden;
+        transition: opacity .2s ease, transform .2s ease, visibility .2s;
+    }
+    .main-nav.open { transform: none; opacity: 1; visibility: visible; }
+    .main-nav a:not(.btn) { padding: .9rem 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+    .main-nav .btn { margin-top: 1rem; }
+}
+
+/* ---------- Accueil (hero) ---------- */
+.hero {
+    position: relative; overflow: hidden;
+    min-height: min(100svh, 900px);
+    display: flex; align-items: center;
+    padding: calc(var(--header-h) + 3rem) 0 4rem;
+    color: var(--white);
+    background:
+        radial-gradient(ellipse at 50% 120%, rgba(215, 249, 75, .18), transparent 60%),
+        repeating-linear-gradient(90deg, var(--green-800) 0 80px, var(--green-700) 80px 160px);
+}
+/* Lignes du terrain dessinées en CSS */
+.hero-pitch { position: absolute; inset: 0; pointer-events: none; opacity: .22; }
+.hero-pitch::before { /* ligne médiane */
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+    border-left: 3px solid var(--white);
+}
+.hero-pitch::after { /* rond central */
+    content: ""; position: absolute; top: 50%; left: 50%;
+    width: min(46vw, 420px); aspect-ratio: 1;
+    border: 3px solid var(--white); border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 6s ease-in-out infinite;
+}
+@keyframes pulse { 50% { transform: translate(-50%, -50%) scale(1.04); } }
+
+.hero-content { position: relative; text-align: center; }
+.hero .eyebrow { color: var(--accent); }
+.hero-title {
+    font-size: clamp(4.5rem, 18vw, 11rem);
+    line-height: .85; letter-spacing: .04em;
+    text-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+.hero-title span { color: var(--accent); }
+.hero-lead { max-width: 34rem; margin: 1.4rem auto 2rem; font-size: 1.15rem; color: rgba(255, 255, 255, .85); }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.hero-links { margin-top: 1.6rem; display: flex; justify-content: center; gap: .8rem; color: rgba(255, 255, 255, .7); }
+.hero-links a { color: var(--white); font-weight: 600; text-underline-offset: 4px; }
+
+/* ---------- Sections ---------- */
+.section { padding: clamp(4rem, 9vw, 7rem) 0; }
+.section-head { text-align: center; max-width: 40rem; margin: 0 auto 3rem; }
+.section-head p:last-child { color: var(--muted); margin: .9rem 0 0; }
+.section-dark { background: var(--green-900); color: var(--white); }
+.section-dark .eyebrow { color: var(--accent); }
+.section-dark .section-head p:last-child { color: rgba(255, 255, 255, .7); }
+
+/* ---------- Installations : carrousel, une à la fois ---------- */
+.carousel { position: relative; max-width: 1200px; margin: 0 auto; }
+.carousel-track {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    scroll-behavior: smooth; overscroll-behavior-x: contain;
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    scrollbar-width: none; /* Firefox */
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track:focus-visible { outline: 3px solid var(--green-600); outline-offset: 4px; }
+
+.facility {
+    flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always;
+    display: grid; grid-template-columns: 1fr; background: var(--white);
+}
+@media (min-width: 760px) {
+    .facility { grid-template-columns: 1.5fr 1fr; height: min(640px, 78vh); min-height: 480px; }
+}
+/* Sur mobile : photo haute (4:5) pour bien profiter des photos verticales. */
+.facility-media { aspect-ratio: 4 / 5; overflow: hidden; background: var(--green-700); }
+@media (min-width: 760px) { .facility-media { aspect-ratio: auto; } }
+.facility-media img { width: 100%; height: 100%; object-fit: cover; }
+/* Cadrage des photos portrait : partie de l'image gardée visible. */
+#installation-toilettes .facility-media img { object-position: 50% 12%; } /* pommeau de douche */
+#installation-cabines .facility-media img { object-position: 50% 72%; }   /* casiers entiers */
+.facility-body { padding: 1.6rem 1.5rem 2rem; display: flex; flex-direction: column; justify-content: center; }
+@media (min-width: 760px) { .facility-body { padding: 2.5rem; } }
+.facility-count { font: 1.1rem var(--font-display); letter-spacing: .1em; color: var(--muted); margin-bottom: .8rem; }
+.facility-tag { font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green-600); }
+.facility h3 { margin: .3rem 0 .8rem; color: var(--green-800); font-size: clamp(2rem, 4vw, 2.8rem); }
+.facility p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+/* Flèches */
+.carousel-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+    width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+    font: 700 2rem/1 var(--font-body);
+    background: var(--accent); color: var(--green-900);
+    box-shadow: 0 6px 18px rgba(6, 42, 31, .25);
+    transition: transform .2s ease, opacity .2s ease;
+}
+.carousel-arrow:hover:not(:disabled) { transform: translateY(-50%) scale(1.08); }
+.carousel-arrow:disabled { opacity: .35; cursor: default; }
+/* Chevron dessiné en CSS : orienté vers l'arrière ou l'avant selon le sens de lecture. */
+.chev { display: block; width: 11px; height: 11px; border-top: 3px solid currentColor; border-right: 3px solid currentColor; }
+.carousel-next .chev { transform: translateX(-2px) rotate(45deg); }   /* → */
+.carousel-prev .chev { transform: translateX(2px) rotate(-135deg); }  /* ← */
+html[dir="rtl"] .carousel-next .chev { transform: translateX(2px) rotate(-135deg); }  /* ← en arabe */
+html[dir="rtl"] .carousel-prev .chev { transform: translateX(-2px) rotate(45deg); }   /* → en arabe */
+/* inset-inline : côté « début » à gauche en français, à droite en arabe */
+.carousel-prev { inset-inline-start: -24px; }
+.carousel-next { inset-inline-end: -24px; }
+@media (max-width: 1080px) { .carousel-prev { inset-inline-start: 8px; } .carousel-next { inset-inline-end: 8px; } }
+@media (max-width: 759px) {
+    /* Sur mobile, les flèches se placent sur la photo. */
+    .carousel-arrow { top: calc((100vw - 2.5rem) * .625); width: 40px; height: 40px; font-size: 1.6rem; }
+}
+
+/* Barre de progression du défilement automatique */
+.carousel-progress {
+    position: absolute; inset-inline: 0; top: 0; z-index: 2; height: 4px;
+    border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; pointer-events: none;
+}
+.carousel-progress span {
+    display: block; height: 100%; width: 100%; background: var(--accent);
+    transform: scaleX(0); transform-origin: left center;
+}
+html[dir="rtl"] .carousel-progress span { transform-origin: right center; }
+.carousel-progress span.run { animation: carousel-progress var(--autoplay-ms, 5000ms) linear forwards; }
+.carousel.is-paused .carousel-progress span.run { animation-play-state: paused; }
+@keyframes carousel-progress { to { transform: scaleX(1); } }
+
+/* Points : un par installation, avec le nom pour l'accessibilité */
+.carousel-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
+.carousel-dot {
+    border: 2px solid var(--green-700); background: transparent; color: var(--green-800);
+    border-radius: 999px; padding: .4rem .9rem; cursor: pointer;
+    font: 600 .85rem var(--font-body); transition: background-color .2s ease, color .2s ease;
+}
+.carousel-dot:hover { background: rgba(19, 107, 74, .1); }
+.carousel-dot[aria-selected="true"] { background: var(--green-800); color: var(--white); }
+
+/* ---------- Réservation ---------- */
+.booking {
+    display: grid; gap: 1.5rem;
+    grid-template-columns: 1fr;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: var(--radius);
+    padding: clamp(1.2rem, 3vw, 2rem);
+}
+@media (min-width: 960px) {
+    .booking { grid-template-columns: 260px 1fr 320px; align-items: start; }
+}
+.step-label { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; font-weight: 600; }
+.step-label span {
+    display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: var(--green-900); font-weight: 700; font-size: .9rem;
+}
+.input {
+    width: 100%; padding: .85rem 1rem;
+    border: 2px solid rgba(255, 255, 255, .15); border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, .06); color: var(--white);
+    font: 500 1rem var(--font-body);
+    transition: border-color .2s ease;
+}
+.input:focus { outline: none; border-color: var(--accent); }
+.input::placeholder { color: rgba(255, 255, 255, .4); }
+input[type="date"].input { color-scheme: dark; }
+.date-label { margin: .6rem 0 0; color: var(--accent); font-weight: 600; }
+.date-label::first-letter { text-transform: uppercase; }
+
+.legend { display: flex; gap: 1rem; list-style: none; margin: 0 0 1rem; padding: 0; font-size: .85rem; color: rgba(255, 255, 255, .7); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: .3rem; vertical-align: middle; }
+.dot-free { background: var(--accent); }
+.dot-booked { background: var(--danger); }
+.dot-past { background: rgba(255, 255, 255, .25); }
+
+.slots { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.slots-empty { grid-column: 1 / -1; margin: 0; padding: 1.5rem; text-align: center; color: rgba(255, 255, 255, .6); }
+.slot {
+    position: relative;
+    padding: .75rem .4rem; border-radius: var(--radius-sm);
+    border: 2px solid rgba(215, 249, 75, .5); background: transparent; color: var(--white);
+    font: 600 1rem var(--font-body); text-align: center; cursor: pointer;
+    transition: background-color .15s ease, transform .15s ease, border-color .15s ease;
+    animation: slot-in .3s ease both;
+}
+.slot small { display: block; font-size: .7rem; font-weight: 500; opacity: .7; }
+.slot:hover:not(:disabled) { background: rgba(215, 249, 75, .12); transform: translateY(-2px); }
+.slot[aria-checked="true"] { background: var(--accent); color: var(--green-900); border-color: var(--accent); }
+.slot.is-booked { border-color: rgba(229, 72, 77, .5); background: rgba(229, 72, 77, .12); color: rgba(255, 255, 255, .55); text-decoration: line-through; cursor: not-allowed; }
+.slot.is-past { border-color: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .3); cursor: not-allowed; }
+@keyframes slot-in { from { opacity: 0; transform: translateY(6px); } }
+
+.booking-form .field { margin-bottom: 1rem; }
+.booking-form label { display: block; margin-bottom: .35rem; font-size: .9rem; color: rgba(255, 255, 255, .8); }
+.selected-slot {
+    margin: 0 0 1rem; padding: .8rem 1rem; border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .7); font-size: .95rem;
+}
+.selected-slot.is-set { background: rgba(215, 249, 75, .12); color: var(--accent); font-weight: 600; }
+.form-message { min-height: 1.4em; margin: 0 0 .8rem; color: #ff8b8e; font-size: .92rem; }
+/* Champ piège caché sans décalage (un décalage créerait un défilement horizontal en arabe). */
+.hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
+
+.confirmation {
+    max-width: 520px; margin: 0 auto; text-align: center;
+    padding: 2.5rem 1.5rem; border-radius: var(--radius);
+    background: rgba(215, 249, 75, .08); border: 1px solid rgba(215, 249, 75, .35);
+    animation: pop .4s ease both;
+}
+.confirmation:focus { outline: none; }
+.confirmation-icon {
+    width: 72px; height: 72px; margin: 0 auto 1rem; border-radius: 50%;
+    display: grid; place-items: center; font-size: 2.2rem; font-weight: 700;
+    background: var(--accent); color: var(--green-900);
+}
+.confirmation h3 { font-size: 2.4rem; }
+.confirmation #confirmation-text { font-size: 1.1rem; }
+.confirmation .muted { color: rgba(255, 255, 255, .65); }
+@keyframes pop { from { opacity: 0; transform: scale(.95); } }
+
+/* ---------- Vos réservations (appareil du client) ---------- */
+.my-bookings {
+    margin: 0 0 1.5rem; padding: 1.2rem 1.4rem;
+    border: 1px solid rgba(215, 249, 75, .35); border-radius: var(--radius);
+    background: rgba(215, 249, 75, .06); animation: pop .3s ease both;
+}
+.my-bookings h3 { font-size: 1.6rem; color: var(--accent); }
+.my-bookings-help { margin: .3rem 0 .8rem; color: rgba(255, 255, 255, .65); font-size: .9rem; }
+.my-bookings-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.my-bookings-list li {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem;
+    padding: .8rem 1rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .06);
+}
+.my-bookings-list strong { display: block; }
+.my-bookings-list span { font-size: .9rem; color: rgba(255, 255, 255, .7); }
+.my-bookings-list .note { font-size: .85rem; color: rgba(255, 255, 255, .55); }
+.my-bookings .form-message { margin: .8rem 0 0; }
+.my-bookings .form-message:empty { display: none; }
+.my-bookings .form-message.is-success { color: var(--accent); }
+.btn-danger { background: var(--danger); color: var(--white); }
+.btn-danger:hover:not(:disabled) { background: #c93035; }
+
+/* ---------- Contact ---------- */
+.contact-grid { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 900px) { .contact-grid { grid-template-columns: 1fr 1.2fr; } }
+.contact-info h2 { margin-bottom: 1.5rem; }
+.contact-list { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 1rem; }
+.contact-list a { font-weight: 600; color: var(--green-700); }
+.contact-label { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.contact-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+.map { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); aspect-ratio: 4 / 3; background: var(--line); }
+.map iframe { width: 100%; height: 100%; border: 0; }
+
+/* ---------- Bouton de langue ---------- */
+.main-nav a.lang-switch {
+    padding: .35rem .8rem; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px;
+    font-weight: 600;
+}
+.main-nav a.lang-switch::after { display: none; }
+.main-nav a.lang-switch[lang="ar"] { font-family: "Cairo", var(--font-body); }
+.main-nav a.lang-switch:hover { background: rgba(255, 255, 255, .1); }
+@media (max-width: 820px) { .main-nav a.lang-switch { align-self: flex-start; margin-top: .8rem; border-bottom: 1px solid rgba(255, 255, 255, .35); } }
+
+/* ---------- Arabe : écriture de droite à gauche ---------- */
+html[dir="rtl"] {
+    --font-body: "Cairo", "Inter", system-ui, sans-serif;
+    /* Les lettres latines (ELITE SOCCER) gardent Bebas Neue, l'arabe utilise Cairo. */
+    --font-display: "Bebas Neue", "Cairo", sans-serif;
+}
+/* L'espacement entre lettres casse les liaisons de l'écriture arabe. */
+html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .facility-tag, html[dir="rtl"] .contact-label { letter-spacing: 0; }
+html[dir="rtl"] h2, html[dir="rtl"] h3 { font-weight: 800; line-height: 1.3; }
+html[dir="rtl"] h2 { font-size: clamp(1.9rem, 4.4vw, 2.9rem); }
+html[dir="rtl"] .facility h3 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
+html[dir="rtl"] .confirmation h3 { font-size: 2rem; }
+html[dir="rtl"] .my-bookings h3 { font-size: 1.4rem; }
+html[dir="rtl"] .hero-title, html[dir="rtl"] .brand, html[dir="rtl"] .facility-count { direction: ltr; }
+html[dir="rtl"] .main-nav a:not(.btn)::after { left: 100%; right: 0; transition: left .25s ease; }
+html[dir="rtl"] .main-nav a:not(.btn):hover::after { left: 0; }
+html[dir="rtl"] #phone, html[dir="rtl"] #booking-date { text-align: right; }
+
+/* ---------- Pied de page ---------- */
+.site-footer { background: var(--green-900); color: rgba(255, 255, 255, .6); padding: 2rem 0; font-size: .9rem; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.footer-inner p { margin: 0; }
+.brand-footer { font-size: 1.5rem; }
+
+/* ---------- Apparition au défilement ---------- */
+.js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.js .reveal.is-visible { opacity: 1; transform: none; }
+
+/* Respect des préférences d'accessibilité : pas d'animation. */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .reveal { opacity: 1; transform: none; }
+}

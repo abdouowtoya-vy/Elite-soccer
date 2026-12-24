@@ -1,0 +1,9 @@
+# Secrets : mots de passe de la base, jeton WhatsApp… (copier config.example.php)
+config/config.php
+
+# Fichiers locaux
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
