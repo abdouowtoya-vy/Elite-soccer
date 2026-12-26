@@ -62,6 +62,7 @@ ob_start();
 json_response([
     'ok'           => true,
     'subscription' => [
+        'id'         => (int) $sub['id'],
         'name'       => $sub['name'],
         'hours'      => (int) $sub['hours_per_week'],
         'price'      => number_format((int) $sub['price'], 0, ',', ' '),

@@ -31,8 +31,10 @@ $waLabels = [
             <?php if ($showDate): ?><td data-label="Date"><?= e((new DateTimeImmutable($r['reservation_date']))->format('d/m/Y')) ?></td><?php endif; ?>
             <td data-label="Heure"><strong><?= e(hm($r['start_time'])) ?></strong></td>
             <td data-label="Client">
-                <?= e($r['name']) ?>
-                <?php if (!empty($r['notes'])): ?><br><small class="muted"><?= e($r['notes']) ?></small><?php endif; ?>
+                <span class="cell-stack">
+                    <span class="client-name"><?= e($r['name']) ?></span>
+                    <?php if (!empty($r['notes'])): ?><small class="muted"><?= e($r['notes']) ?></small><?php endif; ?>
+                </span>
             </td>
             <td data-label="Téléphone">
                 <a href="https://wa.me/<?= e($r['phone']) ?>" target="_blank" rel="noopener"><?= e(format_phone($r['phone'])) ?></a>

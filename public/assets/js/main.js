@@ -329,6 +329,9 @@
                 const r = data.subscription;
                 document.getElementById('sub-done-text').textContent =
                     tr('sub_done', { name: r.name, hours: r.hours, slots: r.slotsLabel, start: r.startLabel, price: r.price });
+                // Bouton « Envoyer la capture du paiement » : WhatsApp du responsable, message prérempli.
+                document.getElementById('sub-pay').href = `https://wa.me/${sub.dataset.whatsapp}?text=${encodeURIComponent(
+                    tr('sub_pay_message', { id: r.id, name: r.name, hours: r.hours, slots: r.slotsLabel, start: r.startLabel, price: r.price }))}`;
                 subForm.hidden = true;
                 done.hidden = false;
                 done.focus();

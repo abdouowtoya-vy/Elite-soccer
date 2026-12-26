@@ -231,7 +231,7 @@ $otherLang = is_rtl() ? 'fr' : 'ar';
             $subPrice = number_format(Subscription::priceFor($subMin), 0, ',', ' ');
             ?>
             <!-- Abonnement mensuel -->
-            <div class="subscription reveal" id="abonnement" data-per-hour="<?= Subscription::pricePerHour() ?>">
+            <div class="subscription reveal" id="abonnement" data-per-hour="<?= Subscription::pricePerHour() ?>" data-whatsapp="<?= e($whatsapp) ?>">
                 <div class="subscription-top">
                     <div class="subscription-info">
                         <span class="subscription-badge"><?= e(t('sub.badge')) ?></span>
@@ -303,6 +303,14 @@ $otherLang = is_rtl() ? 'fr' : 'ar';
                     <div class="confirmation-icon" aria-hidden="true">✓</div>
                     <h3><?= e(t('sub.done_title')) ?></h3>
                     <p id="sub-done-text"></p>
+                    <ol class="sub-pay-steps">
+                        <li><?= e(t('sub.pay_step1')) ?></li>
+                        <li><?= e(t('sub.pay_step2')) ?></li>
+                        <li><?= e(t('sub.pay_step3')) ?></li>
+                    </ol>
+                    <a class="btn btn-accent btn-lg sub-pay-btn" id="sub-pay" href="https://wa.me/<?= e($whatsapp) ?>" target="_blank" rel="noopener">
+                        <?= e(t('sub.pay_cta')) ?>
+                    </a>
                     <p class="muted"><?= e(t('sub.done_next')) ?></p>
                     <button type="button" class="btn btn-ghost" id="sub-again"><?= e(t('sub.done_again')) ?></button>
                 </div>

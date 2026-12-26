@@ -442,6 +442,16 @@ html[dir="rtl"] .subscription-badge { letter-spacing: 0; }
 .sub-grid td.closed { background: rgba(255, 255, 255, .03); border-radius: 6px; }
 .sub-count { margin: .8rem 0 0; font-weight: 600; color: var(--accent); }
 .sub-done { margin-top: 1rem; }
+.sub-pay-steps {
+    display: grid; gap: .5rem; max-width: 440px; margin: 1.2rem auto; padding: 0; list-style: none;
+    counter-reset: pay; text-align: start;
+}
+.sub-pay-steps li { counter-increment: pay; display: flex; align-items: center; gap: .7rem; }
+.sub-pay-steps li::before {
+    content: counter(pay); flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px;
+    border-radius: 50%; background: var(--accent); color: var(--green-900); font-weight: 800;
+}
+.sub-pay-btn { margin-bottom: 1rem; white-space: normal; }
 
 /* ---------- Contact ---------- */
 .contact-grid { display: grid; gap: 2.5rem; align-items: center; }
