@@ -18,6 +18,16 @@ return [
         'cancel_hours_before' => 2, // le client peut annuler en ligne jusqu'à 2 h avant le match
     ],
 
+    // --- Abonnement mensuel (affiché dans la section Réservation) -------
+    'subscription' => [
+        'enabled'        => true,
+        'price'          => 80000,  // prix d'un mois pour la formule de base, en MRU
+        'hours_per_week' => 2,      // heures par semaine de la formule de base (minimum)
+        'max_hours_per_week' => null, // null = pas de limite fixe (au plus les heures d'ouverture de la semaine)
+        // Prix proportionnel : chaque heure hebdomadaire en plus coûte price / hours_per_week
+        // (ici 80 000 / 2 = 40 000 MRU par mois).
+    ],
+
     // --- Base de données -----------------------------------------------
     'db' => [
         'host'     => '127.0.0.1',
@@ -54,6 +64,7 @@ return [
         'mode'             => 'template',
         'template_name'    => 'nouvelle_reservation',
         'cancel_template_name' => 'annulation_reservation', // modèle Meta pour les annulations
+        'subscription_template_name' => 'demande_abonnement', // modèle Meta pour les demandes d'abonnement
         'template_lang'    => 'fr',
     ],
 ];

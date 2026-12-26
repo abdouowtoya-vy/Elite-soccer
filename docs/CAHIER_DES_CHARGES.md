@@ -252,3 +252,27 @@ Base existante : appliquer `database/migrations/001_annulation_client.sql`.
   d'erreur du serveur et ceux de `main.js`. Pour modifier un texte, éditer ces fichiers.
 - L'adresse arabe se règle dans `contact.address_ar` (configuration).
 - L'espace administrateur et les notifications WhatsApp du responsable restent en français.
+
+## 10. Abonnement mensuel (ajout)
+
+**Côté client (section Réservation)**
+1. Il choisit ses **heures par semaine** (− / +) : 2 h minimum, sans maximum fixe autre que les
+   heures d'ouverture de la semaine. Prix = heures × (prix de base ÷ heures de base) ;
+   avec 80 000 MRU pour 2 h, chaque heure hebdomadaire coûte 40 000 MRU par mois.
+2. Il choisit une **date de début**, puis coche ses **créneaux de la semaine** dans une grille
+   jours × heures. Seuls les créneaux libres **les 4 semaines** sont cochables
+   (`GET /api/subscription_slots.php`).
+3. Il saisit nom + téléphone et envoie (`POST /api/subscribe.php`) : la demande est enregistrée
+   « en attente » et le responsable reçoit un WhatsApp (modèle Meta `demande_abonnement`,
+   5 variables : nom, téléphone, formule, début, créneaux).
+
+**Côté responsable (admin › Abonnements, pastille rouge = demandes en attente)**
+- **Valider (paiement reçu)** : toutes les réservations des 4 semaines sont créées en une seule
+  transaction (`source = subscription`). Si un seul créneau a été pris entre-temps, rien n'est
+  créé et la liste des dates en conflit s'affiche.
+- **Refuser** : la demande est close, rien n'est réservé.
+- **Arrêter** un abonnement actif : ses réservations à venir sont annulées.
+
+Tables : `subscriptions`, `subscription_slots` ; `reservations.subscription_id`.
+Base existante : appliquer `database/migrations/002_abonnements.sql`.
+Réglages : `subscription.price`, `hours_per_week`, `max_hours_per_week` (null = automatique).

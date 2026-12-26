@@ -21,6 +21,42 @@ CREATE TABLE IF NOT EXISTS customers (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
+-- Abonnements mensuels : le client choisit ses créneaux hebdomadaires,
+-- le responsable valide (après paiement) et le site réserve 4 semaines.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    customer_id     INT UNSIGNED NOT NULL,
+    hours_per_week  TINYINT UNSIGNED NOT NULL,
+    price           INT UNSIGNED NOT NULL COMMENT 'Prix du mois en MRU, calculé par le serveur',
+    start_date      DATE NOT NULL,
+    weeks           TINYINT UNSIGNED NOT NULL DEFAULT 4,
+    status          ENUM('pending','active','rejected','cancelled') NOT NULL DEFAULT 'pending',
+    whatsapp_status ENUM('pending','sent','failed','disabled','none') NOT NULL DEFAULT 'none',
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    validated_at    DATETIME NULL,
+    PRIMARY KEY (id),
+    KEY idx_subscriptions_status (status, start_date),
+    CONSTRAINT fk_subscriptions_customer
+        FOREIGN KEY (customer_id) REFERENCES customers (id)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Créneaux hebdomadaires d'un abonnement (ex. lundi 20:00, jeudi 20:00).
+-- weekday = jour de la journée d'ouverture (0 = dimanche … 6 = samedi).
+CREATE TABLE IF NOT EXISTS subscription_slots (
+    id               INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    subscription_id  INT UNSIGNED NOT NULL,
+    weekday          TINYINT UNSIGNED NOT NULL,
+    start_time       TIME NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_subscription_slot (subscription_id, weekday, start_time),
+    CONSTRAINT fk_subscription_slots_subscription
+        FOREIGN KEY (subscription_id) REFERENCES subscriptions (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
 -- Réservations : une ligne = une heure de terrain.
 -- reservation_date = journée d'ouverture (un créneau de 01:00 après une
 -- ouverture à 16:00 appartient à la journée de la veille).
@@ -28,10 +64,11 @@ CREATE TABLE IF NOT EXISTS customers (
 CREATE TABLE IF NOT EXISTS reservations (
     id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
     customer_id       INT UNSIGNED NOT NULL,
+    subscription_id   INT UNSIGNED NULL COMMENT 'Abonnement qui a créé cette réservation',
     reservation_date  DATE         NOT NULL,
     start_time        TIME         NOT NULL,
     status            ENUM('confirmed','cancelled') NOT NULL DEFAULT 'confirmed',
-    source            ENUM('online','admin')        NOT NULL DEFAULT 'online',
+    source            ENUM('online','admin','subscription') NOT NULL DEFAULT 'online',
     notes             VARCHAR(255) NULL,
     whatsapp_status   ENUM('pending','sent','failed','disabled','none') NOT NULL DEFAULT 'none',
     cancel_token_hash CHAR(64)     NULL COMMENT 'SHA-256 de la clé gardée dans le navigateur du client',
@@ -47,9 +84,13 @@ CREATE TABLE IF NOT EXISTS reservations (
     UNIQUE KEY uq_reservations_slot (reservation_date, start_time, slot_lock),
     KEY idx_reservations_customer (customer_id),
     KEY idx_reservations_status_date (status, reservation_date),
+    KEY idx_reservations_subscription (subscription_id),
     CONSTRAINT fk_reservations_customer
         FOREIGN KEY (customer_id) REFERENCES customers (id)
-        ON UPDATE CASCADE ON DELETE RESTRICT
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_reservations_subscription
+        FOREIGN KEY (subscription_id) REFERENCES subscriptions (id)
+        ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -66,13 +107,13 @@ CREATE TABLE IF NOT EXISTS opening_hours (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO opening_hours (weekday, is_open, open_time, close_time) VALUES
-    (0, 1, '16:00:00', '01:00:00'),
-    (1, 1, '16:00:00', '01:00:00'),
-    (2, 1, '16:00:00', '01:00:00'),
-    (3, 1, '16:00:00', '01:00:00'),
-    (4, 1, '16:00:00', '01:00:00'),
-    (5, 1, '15:00:00', '02:00:00'),
-    (6, 1, '15:00:00', '02:00:00');
+    (0, 1, '18:00:00', '03:00:00'),
+    (1, 1, '18:00:00', '03:00:00'),
+    (2, 1, '18:00:00', '03:00:00'),
+    (3, 1, '18:00:00', '03:00:00'),
+    (4, 1, '18:00:00', '03:00:00'),
+    (5, 1, '18:00:00', '03:00:00'),
+    (6, 1, '18:00:00', '03:00:00');
 
 -- ---------------------------------------------------------------------
 -- Administrateurs (créer un compte avec : php bin/create_admin.php)

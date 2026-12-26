@@ -222,6 +222,93 @@ $otherLang = is_rtl() ? 'fr' : 'ar';
             <button type="button" class="btn btn-ghost" id="new-booking"><?= e(t('book.again')) ?></button>
         </div>
 
+        <?php if (config('subscription.enabled', false)): ?>
+            <?php
+            // Abonnement mensuel : heures par semaine (prix proportionnel), date de
+            // début, créneaux hebdomadaires. La demande est validée par le responsable.
+            $subMin = Subscription::minHours();
+            $subMax = Subscription::maxHours();
+            $subPrice = number_format(Subscription::priceFor($subMin), 0, ',', ' ');
+            ?>
+            <!-- Abonnement mensuel -->
+            <div class="subscription reveal" id="abonnement" data-per-hour="<?= Subscription::pricePerHour() ?>">
+                <div class="subscription-top">
+                    <div class="subscription-info">
+                        <span class="subscription-badge"><?= e(t('sub.badge')) ?></span>
+                        <h3><?= e(t('sub.title')) ?></h3>
+                        <p><?= e(t('sub.text')) ?></p>
+                        <ul class="subscription-list">
+                            <li><?= e(t('sub.item_duration')) ?></li>
+                            <li id="sub-hours-item"><?= e(t('sub.item_hours', ['hours' => $subMin])) ?></li>
+                            <li><?= e(t('sub.item_fixed')) ?></li>
+                        </ul>
+                    </div>
+                    <div class="subscription-offer">
+                        <p class="subscription-choose" id="sub-choose-label"><?= e(t('sub.choose')) ?></p>
+                        <div class="subscription-stepper" dir="ltr">
+                            <button type="button" class="sub-step" id="sub-minus" aria-label="<?= e(t('sub.less')) ?>" disabled>−</button>
+                            <label class="sub-hours-field">
+                                <input type="number" id="sub-hours" inputmode="numeric" aria-labelledby="sub-choose-label"
+                                       value="<?= $subMin ?>" min="<?= $subMin ?>" max="<?= $subMax ?>" step="1">
+                                <span><?= e(t('sub.hours_unit')) ?></span>
+                            </label>
+                            <button type="button" class="sub-step" id="sub-plus" aria-label="<?= e(t('sub.more')) ?>">+</button>
+                        </div>
+                        <p class="subscription-range"><?= e(t('sub.range', ['min' => $subMin, 'max' => $subMax])) ?></p>
+                        <p class="subscription-price" aria-live="polite"><strong dir="ltr" id="sub-price"><?= e($subPrice) ?></strong> <span><?= e(t('sub.currency')) ?></span></p>
+                        <p class="subscription-per"><?= e(t('sub.per_month')) ?></p>
+                    </div>
+                </div>
+
+                <!-- Demande : date de début, créneaux, coordonnées -->
+                <form class="subscription-form" id="sub-form" novalidate>
+                    <div class="sub-field-start">
+                        <label class="step-label" for="sub-start"><span>1</span> <?= e(t('sub.step_start')) ?></label>
+                        <input type="date" id="sub-start" class="input" dir="ltr"
+                               value="<?= e($today->modify('+1 day')->format('Y-m-d')) ?>"
+                               min="<?= e($today->format('Y-m-d')) ?>" max="<?= e($maxDate->format('Y-m-d')) ?>">
+                        <p class="date-label" id="sub-period" aria-live="polite"></p>
+                    </div>
+
+                    <div class="sub-field-slots">
+                        <p class="step-label"><span>2</span> <?= e(t('sub.step_slots')) ?></p>
+                        <p class="sub-grid-help"><?= e(t('sub.grid_help')) ?></p>
+                        <div class="sub-grid-wrap" id="sub-grid" aria-busy="true">
+                            <p class="slots-empty"><?= e(t('js.sub_loading')) ?></p>
+                        </div>
+                        <p class="sub-count" id="sub-count" aria-live="polite"></p>
+                    </div>
+
+                    <div class="sub-field-contact">
+                        <p class="step-label"><span>3</span> <?= e(t('sub.step_contact')) ?></p>
+                        <div class="field">
+                            <label for="sub-name"><?= e(t('book.name')) ?></label>
+                            <input class="input" id="sub-name" autocomplete="name" required maxlength="80" placeholder="<?= e(t('book.name_ph')) ?>">
+                        </div>
+                        <div class="field">
+                            <label for="sub-phone"><?= e(t('book.phone')) ?> <small><?= e(t('book.phone_hint')) ?></small></label>
+                            <input class="input" id="sub-phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" dir="ltr" placeholder="22 33 44 55">
+                        </div>
+                        <div class="hp" aria-hidden="true">
+                            <label for="sub-website">Site web</label>
+                            <input id="sub-website" tabindex="-1" autocomplete="off">
+                        </div>
+                        <p class="form-message" id="sub-message" role="alert" aria-live="assertive"></p>
+                        <button type="submit" class="btn btn-accent btn-lg btn-block" id="sub-submit" disabled><?= e(t('sub.cta')) ?></button>
+                        <p class="subscription-note"><?= e(t('sub.note')) ?></p>
+                    </div>
+                </form>
+
+                <div class="confirmation sub-done" id="sub-done" hidden tabindex="-1">
+                    <div class="confirmation-icon" aria-hidden="true">✓</div>
+                    <h3><?= e(t('sub.done_title')) ?></h3>
+                    <p id="sub-done-text"></p>
+                    <p class="muted"><?= e(t('sub.done_next')) ?></p>
+                    <button type="button" class="btn btn-ghost" id="sub-again"><?= e(t('sub.done_again')) ?></button>
+                </div>
+            </div>
+        <?php endif; ?>
+
     </div>
 </section>
 

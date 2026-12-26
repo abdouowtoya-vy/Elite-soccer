@@ -38,7 +38,7 @@ $waLabels = [
                 <a href="https://wa.me/<?= e($r['phone']) ?>" target="_blank" rel="noopener"><?= e(format_phone($r['phone'])) ?></a>
             </td>
             <td data-label="Origine">
-                <?= $r['source'] === 'online' ? 'En ligne' : 'Admin' ?>
+                <?= ['online' => 'En ligne', 'admin' => 'Admin', 'subscription' => 'Abonnement'][$r['source']] ?? e($r['source']) ?>
                 <?php if ($waIcon !== ''): ?>
                     <span class="wa wa-<?= e($r['whatsapp_status']) ?>" title="<?= e($waTitle) ?>">WA <?= e($waIcon) ?></span>
                 <?php endif; ?>

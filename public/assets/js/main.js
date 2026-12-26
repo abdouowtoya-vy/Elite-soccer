@@ -18,6 +18,14 @@
     const tr = (key, vars = {}) => (I18N[key] || key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
     const RTL = document.documentElement.dir === 'rtl';
 
+    /** Numéro mauritanien : 8 chiffres commençant par 2, 3 ou 4, avec ou sans +222 / 00222. */
+    function isMauritanianPhoneNumber(value) {
+        let d = value.replace(/\D/g, '');
+        if (d.length === 13 && d.startsWith('00222')) d = d.slice(5);
+        else if (d.length === 11 && d.startsWith('222')) d = d.slice(3);
+        return /^[234]\d{7}$/.test(d);
+    }
+
     /* ---------------- Menu mobile ---------------- */
     const toggle = document.querySelector('.nav-toggle');
     const nav = document.getElementById('main-nav');
@@ -147,6 +155,203 @@
         }
     }
 
+    /* ---------------- Abonnement mensuel ----------------
+       1. heures par semaine (− / +) → prix proportionnel ;
+       2. date de début → grille des créneaux libres les 4 semaines ;
+       3. le client coche exactement autant de créneaux que d'heures ;
+       4. envoi de la demande, validée ensuite par le responsable. */
+    const sub = document.getElementById('abonnement');
+    if (sub) {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+        const perHour = Number(sub.dataset.perHour);
+        const priceEl = document.getElementById('sub-price');
+        const itemEl = document.getElementById('sub-hours-item');
+        const input = document.getElementById('sub-hours');
+        const minus = document.getElementById('sub-minus');
+        const plus = document.getElementById('sub-plus');
+        const startInput = document.getElementById('sub-start');
+        const periodEl = document.getElementById('sub-period');
+        const gridBox = document.getElementById('sub-grid');
+        const countEl = document.getElementById('sub-count');
+        const subForm = document.getElementById('sub-form');
+        const subMsg = document.getElementById('sub-message');
+        const subBtn = document.getElementById('sub-submit');
+        const done = document.getElementById('sub-done');
+        const min = Number(input.min);
+        const max = Number(input.max);
+        const formatPrice = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); // 120000 -> 120 000
+
+        let hours = min;
+        let selected = []; // [{weekday, time}] dans l'ordre des clics
+
+        const keyOf = (s) => `${s.weekday}-${s.time}`;
+
+        /** Met à jour le compteur, le bouton et l'état des cases de la grille. */
+        const refreshSelection = () => {
+            const n = selected.length;
+            countEl.textContent = tr('sub_count', { n, hours });
+            subBtn.disabled = n !== hours;
+            const full = n >= hours;
+            gridBox.querySelectorAll('.sub-cell:not(:disabled)').forEach((c) => {
+                const on = selected.some((s) => keyOf(s) === c.dataset.key);
+                c.setAttribute('aria-pressed', String(on));
+                c.textContent = on ? '✓' : '';
+                c.classList.toggle('is-blocked', full && !on);
+            });
+        };
+
+        /** Applique un nombre d'heures (borné) : prix, liste, boutons, sélection. */
+        const setHours = (value) => {
+            let h = Math.round(Number(value));
+            if (!Number.isFinite(h)) h = min;
+            hours = Math.min(max, Math.max(min, h));
+            input.value = hours;
+            minus.disabled = hours <= min;
+            plus.disabled = hours >= max;
+            priceEl.textContent = formatPrice(hours * perHour);
+            itemEl.textContent = tr('sub_hours_item', { hours });
+            if (selected.length > hours) selected = selected.slice(0, hours); // garde les premiers choix
+            refreshSelection();
+        };
+
+        minus.addEventListener('click', () => setHours(hours - 1));
+        plus.addEventListener('click', () => setHours(hours + 1));
+        input.addEventListener('change', () => setHours(input.value));
+        input.addEventListener('input', () => {
+            const v = Number(input.value);
+            if (input.value !== '' && v >= min && v <= max) setHours(v);
+        });
+
+        /** Construit la grille jours × heures à partir de la réponse du serveur. */
+        const renderGrid = (data) => {
+            const table = document.createElement('table');
+            table.className = 'sub-grid';
+            const head = table.createTHead().insertRow();
+            head.append(document.createElement('th'));
+            data.days.forEach((d) => {
+                const th = document.createElement('th');
+                th.scope = 'col';
+                th.textContent = d.label;
+                head.append(th);
+            });
+            const body = table.createTBody();
+            let freeCount = 0;
+            data.times.forEach((t) => {
+                const row = body.insertRow();
+                const th = document.createElement('th');
+                th.scope = 'row';
+                th.className = 'time';
+                th.textContent = t.time + (t.night ? ' 🌙' : '');
+                row.append(th);
+                data.days.forEach((d) => {
+                    const td = row.insertCell();
+                    const key = `${d.weekday}-${t.time}`;
+                    const state = data.cells[key];
+                    if (!state) { td.className = 'closed'; return; }
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'sub-cell';
+                    btn.dataset.key = key;
+                    btn.dataset.weekday = d.weekday;
+                    btn.dataset.time = t.time;
+                    btn.setAttribute('aria-label', `${d.label} ${t.time} — ${tr(state === 'free' ? 'free_slot' : 'taken_slot')}`);
+                    if (state === 'free') { freeCount++; btn.setAttribute('aria-pressed', 'false'); } else { btn.disabled = true; }
+                    td.append(btn);
+                });
+            });
+            gridBox.replaceChildren(freeCount ? table : Object.assign(document.createElement('p'), { className: 'slots-empty', textContent: tr('sub_no_slot') }));
+        };
+
+        /** Charge la grille pour la date de début choisie. */
+        const loadGrid = async () => {
+            gridBox.setAttribute('aria-busy', 'true');
+            gridBox.replaceChildren(Object.assign(document.createElement('p'), { className: 'slots-empty', textContent: tr('sub_loading') }));
+            try {
+                const res = await fetch(`api/subscription_slots.php?start=${encodeURIComponent(startInput.value)}`, { headers: { Accept: 'application/json' } });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || tr('load_error'));
+                periodEl.textContent = tr('sub_period', { start: data.startLabel, end: data.endLabel });
+                // On garde les créneaux déjà cochés qui sont toujours libres.
+                selected = selected.filter((s) => data.cells[keyOf(s)] === 'free');
+                renderGrid(data);
+            } catch (err) {
+                periodEl.textContent = '';
+                gridBox.replaceChildren(Object.assign(document.createElement('p'), { className: 'slots-empty', textContent: err.name === 'TypeError' ? tr('load_error') : err.message }));
+            } finally {
+                gridBox.setAttribute('aria-busy', 'false');
+                refreshSelection();
+            }
+        };
+
+        gridBox.addEventListener('click', (e) => {
+            const cell = e.target.closest('.sub-cell');
+            if (!cell || cell.disabled) return;
+            const key = cell.dataset.key;
+            subMsg.textContent = '';
+            if (selected.some((s) => keyOf(s) === key)) {
+                selected = selected.filter((s) => keyOf(s) !== key);
+            } else if (selected.length < hours) {
+                selected.push({ weekday: Number(cell.dataset.weekday), time: cell.dataset.time });
+            } else {
+                subMsg.textContent = tr('sub_full', { hours });
+            }
+            refreshSelection();
+        });
+
+        startInput.addEventListener('change', loadGrid);
+
+        subForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            subMsg.textContent = '';
+            const name = document.getElementById('sub-name').value.trim();
+            const phone = document.getElementById('sub-phone').value.trim();
+            if (selected.length !== hours) return (subMsg.textContent = tr('sub_left', { left: hours - selected.length }));
+            if (name.length < 2) return (subMsg.textContent = tr('name_required'));
+            if (!isMauritanianPhoneNumber(phone)) return (subMsg.textContent = tr('phone_invalid'));
+
+            subBtn.disabled = true;
+            subBtn.textContent = tr('sub_sending');
+            try {
+                const res = await fetch('api/subscribe.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({
+                        csrf: csrfToken, name, phone, start: startInput.value, hours, slots: selected,
+                        website: document.getElementById('sub-website').value,
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    subMsg.textContent = data.error || tr('book_failed');
+                    if (res.status === 422) loadGrid(); // un créneau a pu être pris entre-temps
+                    return;
+                }
+                const r = data.subscription;
+                document.getElementById('sub-done-text').textContent =
+                    tr('sub_done', { name: r.name, hours: r.hours, slots: r.slotsLabel, start: r.startLabel, price: r.price });
+                subForm.hidden = true;
+                done.hidden = false;
+                done.focus();
+            } catch {
+                subMsg.textContent = tr('network');
+            } finally {
+                subBtn.textContent = tr('sub_send');
+                refreshSelection();
+            }
+        });
+
+        document.getElementById('sub-again').addEventListener('click', () => {
+            done.hidden = true;
+            subForm.hidden = false;
+            selected = [];
+            subForm.querySelectorAll('input:not([type="date"])').forEach((i) => { i.value = ''; });
+            loadGrid();
+        });
+
+        setHours(input.value);
+        loadGrid();
+    }
+
     /* ---------------- Réservation ---------------- */
     const booking = document.getElementById('booking');
     if (!booking) return;
@@ -172,13 +377,7 @@
     let sectionVisible = false;
     let loadController = null;
 
-    /** Numéro mauritanien : 8 chiffres commençant par 2, 3 ou 4, avec ou sans +222 / 00222. */
-    const isMauritanianPhone = (value) => {
-        let d = value.replace(/\D/g, '');
-        if (d.length === 13 && d.startsWith('00222')) d = d.slice(5);
-        else if (d.length === 11 && d.startsWith('222')) d = d.slice(3);
-        return /^[234]\d{7}$/.test(d);
-    };
+    const isMauritanianPhone = isMauritanianPhoneNumber;
 
     /** Affiche un message d'erreur sous le formulaire. */
     const showError = (text) => { message.textContent = text || ''; };

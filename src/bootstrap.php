@@ -22,6 +22,7 @@ require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/Booking.php';
+require_once __DIR__ . '/Subscription.php';
 require_once __DIR__ . '/WhatsApp.php';
 require_once __DIR__ . '/auth.php';
 

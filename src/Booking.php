@@ -394,7 +394,7 @@ final class Booking
     /* ------------------------------------------------------------------ */
 
     /** Crée le client ou met à jour son nom ; retourne son id. */
-    private static function upsertCustomer(string $name, string $phone): int
+    public static function upsertCustomer(string $name, string $phone): int
     {
         $stmt = db()->prepare(
             'INSERT INTO customers (name, phone) VALUES (?, ?)
@@ -404,7 +404,7 @@ final class Booking
         return (int) db()->lastInsertId();
     }
 
-    private static function isDuplicate(PDOException $e): bool
+    public static function isDuplicate(PDOException $e): bool
     {
         return ($e->errorInfo[1] ?? null) === 1062; // ER_DUP_ENTRY
     }

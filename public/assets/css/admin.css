@@ -160,3 +160,18 @@ input:focus, select:focus { outline: 2px solid var(--green-600); border-color: t
 .login-card label { font-weight: 600; font-size: .9rem; margin-top: .4rem; }
 .login-card button { margin-top: 1rem; }
 .back { text-align: center; margin-top: .8rem; font-size: .9rem; }
+
+/* ---------- Abonnements ---------- */
+.menu-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: .2rem; border-radius: 99px; background: #e5484d; color: #fff; font-size: .75rem; font-weight: 700; }
+.tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.tabs a { padding: .45rem .9rem; border-radius: 99px; border: 1px solid var(--line); background: var(--white); color: var(--ink); text-decoration: none; font-weight: 500; }
+.tabs a.active { background: var(--green-600); border-color: var(--green-600); color: var(--white); }
+.tabs .count { opacity: .7; font-size: .85em; }
+.flash-info { background: #fff6dd; color: #7a5a00; }
+.status-pending { background: #fff1c7; color: #7a5a00; }
+.sub-card.is-pending { border-left: 4px solid #e8b100; }
+.sub-details { display: grid; gap: .6rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: .6rem 0 1rem; }
+.sub-details dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.sub-details dd { margin: .15rem 0 0; }
+.slot-chip { display: inline-block; margin: 0 .3rem .3rem 0; padding: .2rem .6rem; border-radius: 99px; background: #eef6ea; color: #24501a; font-size: .85rem; font-weight: 600; }
+.sub-actions { justify-content: flex-start; }

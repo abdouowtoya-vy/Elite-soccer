@@ -3,7 +3,8 @@
  * Client minimal pour WhatsApp Business Cloud API (Meta).
  * Documentation : https://developers.facebook.com/docs/whatsapp/cloud-api
  *
- * Envoie la notification « nouvelle réservation » au responsable.
+ * Envoie au responsable les notifications : nouvelle réservation, annulation,
+ * demande d'abonnement.
  * Utilise cURL si disponible, sinon les flux HTTP natifs de PHP.
  */
 
@@ -36,8 +37,32 @@ final class WhatsApp
     }
 
     /**
-     * Envoie au responsable un message « titre + client, téléphone, date, heure »
-     * via le fournisseur configuré.
+     * Notifie le responsable d'une nouvelle demande d'abonnement.
+     * Modèle Meta « demande_abonnement » à 5 variables : {{1}} nom, {{2}} tél,
+     * {{3}} formule (heures + prix), {{4}} date de début, {{5}} créneaux.
+     */
+    public static function notifySubscriptionRequest(array $sub): string
+    {
+        $phoneLabel = format_phone($sub['phone']);
+        $formula = $sub['hours_per_week'] . ' h/semaine – ' . number_format((int) $sub['price'], 0, ',', ' ') . ' MRU/mois';
+        $startLabel = format_date_fr($sub['start_date']);
+        $slotsLabel = implode(', ', array_map(
+            static fn(array $s) => weekday_name($s['weekday']) . ' ' . $s['time'],
+            $sub['slots']
+        ));
+        $text = "*Nouvelle demande d'ABONNEMENT ELITE SOCCER*\nClient : {$sub['name']}\nTéléphone : {$phoneLabel}\n"
+            . "Formule : {$formula}\nDébut : {$startLabel} (4 semaines)\nCréneaux : {$slotsLabel}\n"
+            . 'À valider dans l’espace admin après paiement.';
+
+        return self::send(
+            $text,
+            (string) config('whatsapp.subscription_template_name', 'demande_abonnement'),
+            [$sub['name'], $phoneLabel, $formula, $startLabel, $slotsLabel]
+        );
+    }
+
+    /**
+     * Envoie au responsable un message « titre + client, téléphone, date, heure ».
      */
     private static function notifyOwner(
         string $title,
@@ -47,14 +72,27 @@ final class WhatsApp
         string $dateYmd,
         string $time
     ): string {
+        $dateLabel = format_date_fr($dateYmd);
+        $phoneLabel = format_phone($phone);
+        $text = "*{$title}*\nClient : {$name}\nTéléphone : {$phoneLabel}\nDate : {$dateLabel}\nHeure : {$time}";
+
+        // Modèle approuvé à 4 variables : {{1}} nom, {{2}} tél, {{3}} date, {{4}} heure.
+        return self::send($text, $templateName, [$name, $phoneLabel, $dateLabel, $time]);
+    }
+
+    /**
+     * Envoie un message au responsable via le fournisseur configuré :
+     * CallMeBot (texte), ou Meta en mode « text » (fenêtre de 24 h) ou
+     * « template » (modèle approuvé, avec $params comme variables).
+     *
+     * @return string sent | failed | disabled
+     */
+    private static function send(string $text, string $templateName, array $params): string
+    {
         $cfg = config('whatsapp', []);
         if (empty($cfg['enabled'])) {
             return 'disabled';
         }
-
-        $dateLabel = format_date_fr($dateYmd);
-        $phoneLabel = format_phone($phone);
-        $text = "*{$title}*\nClient : {$name}\nTéléphone : {$phoneLabel}\nDate : {$dateLabel}\nHeure : {$time}";
 
         if (($cfg['provider'] ?? 'meta') === 'callmebot') {
             return self::sendViaCallMeBot($cfg, $text);
@@ -65,7 +103,6 @@ final class WhatsApp
         }
 
         if (($cfg['mode'] ?? 'template') === 'text') {
-            // Message libre : n'est délivré que dans la fenêtre de 24 h.
             $payload = [
                 'messaging_product' => 'whatsapp',
                 'to'   => $cfg['owner_number'],
@@ -73,7 +110,6 @@ final class WhatsApp
                 'text' => ['body' => $text],
             ];
         } else {
-            // Modèle approuvé à 4 variables : {{1}} nom, {{2}} tél, {{3}} date, {{4}} heure.
             $payload = [
                 'messaging_product' => 'whatsapp',
                 'to'       => $cfg['owner_number'],
@@ -83,12 +119,10 @@ final class WhatsApp
                     'language'   => ['code' => $cfg['template_lang'] ?? 'fr'],
                     'components' => [[
                         'type'       => 'body',
-                        'parameters' => [
-                            ['type' => 'text', 'text' => $name],
-                            ['type' => 'text', 'text' => $phoneLabel],
-                            ['type' => 'text', 'text' => $dateLabel],
-                            ['type' => 'text', 'text' => $time],
-                        ],
+                        'parameters' => array_map(
+                            static fn($p) => ['type' => 'text', 'text' => (string) $p],
+                            $params
+                        ),
                     ]],
                 ],
             ];

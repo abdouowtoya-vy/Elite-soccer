@@ -359,6 +359,90 @@ input[type="date"].input { color-scheme: dark; }
 .btn-danger { background: var(--danger); color: var(--white); }
 .btn-danger:hover:not(:disabled) { background: #c93035; }
 
+/* ---------- Abonnement mensuel ---------- */
+.subscription {
+    margin-top: 2.5rem; display: grid; gap: 1.5rem; align-items: center;
+    padding: clamp(1.4rem, 3vw, 2.2rem); border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(215, 249, 75, .14), rgba(255, 255, 255, .03));
+    border: 1px solid rgba(215, 249, 75, .4);
+}
+@media (min-width: 820px) { .subscription-top { grid-template-columns: 1.4fr 1fr; } }
+.subscription-top { display: grid; gap: 1.5rem; align-items: center; }
+.subscription-badge {
+    display: inline-block; padding: .25rem .75rem; border-radius: 999px;
+    background: var(--accent); color: var(--green-900);
+    font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+}
+.subscription h3 { font-size: clamp(2rem, 4vw, 2.6rem); margin: .7rem 0 .5rem; }
+.subscription-info > p { margin: 0 0 1rem; color: rgba(255, 255, 255, .78); }
+.subscription-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.subscription-list li { position: relative; padding-inline-start: 1.6rem; color: rgba(255, 255, 255, .9); }
+.subscription-list li::before {
+    content: ""; position: absolute; inset-inline-start: 0; top: .45em;
+    width: 12px; height: 7px; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
+    transform: rotate(-45deg);
+}
+.subscription-offer {
+    text-align: center; padding: 1.5rem; border-radius: var(--radius-sm);
+    background: rgba(6, 42, 31, .6); border: 1px solid rgba(255, 255, 255, .1);
+}
+.subscription-choose { margin: 0 0 .6rem; font-weight: 600; color: rgba(255, 255, 255, .85); }
+.subscription-stepper { display: flex; align-items: center; justify-content: center; gap: .6rem; margin-bottom: .4rem; }
+.sub-step {
+    width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+    border: 2px solid var(--accent); background: transparent; color: var(--accent);
+    font: 700 1.6rem/1 var(--font-body); display: grid; place-items: center; padding: 0 0 3px;
+    transition: background-color .15s ease, color .15s ease, transform .15s ease;
+}
+.sub-step:hover:not(:disabled) { background: var(--accent); color: var(--green-900); transform: scale(1.06); }
+.sub-step:disabled { opacity: .35; cursor: default; }
+.sub-hours-field {
+    display: flex; align-items: baseline; gap: .35rem; padding: .35rem .9rem;
+    border-radius: var(--radius-sm); background: rgba(255, 255, 255, .07); border: 2px solid rgba(255, 255, 255, .15);
+}
+.sub-hours-field:focus-within { border-color: var(--accent); }
+.sub-hours-field input {
+    width: 3ch; border: 0; background: transparent; color: var(--white); text-align: center;
+    font: 700 1.6rem var(--font-body); -moz-appearance: textfield; appearance: textfield;
+}
+.sub-hours-field input::-webkit-outer-spin-button, .sub-hours-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sub-hours-field input:focus { outline: none; }
+.sub-hours-field span { color: rgba(255, 255, 255, .7); font-size: .9rem; white-space: nowrap; }
+.subscription-range { margin: 0 0 1.1rem; font-size: .8rem; color: rgba(255, 255, 255, .55); }
+.subscription-price { margin: 0; line-height: 1; }
+.subscription-price strong { font: 3.4rem var(--font-display); color: var(--accent); letter-spacing: .02em; }
+.subscription-price span { font-weight: 700; font-size: 1.1rem; }
+.subscription-per { margin: .3rem 0 1.2rem; color: rgba(255, 255, 255, .7); }
+.subscription-note { margin: .8rem 0 0; font-size: .82rem; color: rgba(255, 255, 255, .55); }
+html[dir="rtl"] .subscription-badge { letter-spacing: 0; }
+
+/* Formulaire de demande d'abonnement */
+.subscription-form {
+    display: grid; gap: 1.6rem; padding-top: 1.6rem;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+}
+@media (min-width: 1000px) { .subscription-form { grid-template-columns: 220px minmax(0, 1fr) 300px; align-items: start; } }
+/* Les éléments d'une grille CSS ne rétrécissent pas sous leur contenu sans min-width: 0 :
+   c'est ce qui permet au tableau des créneaux de défiler dans son cadre sur mobile. */
+.subscription > *, .subscription-form > *, .subscription-top > * { min-width: 0; }
+.sub-grid-help { margin: -.4rem 0 .8rem; font-size: .85rem; color: rgba(255, 255, 255, .6); }
+.sub-grid-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+.sub-grid { width: 100%; border-collapse: separate; border-spacing: 4px; min-width: 460px; }
+.sub-grid th { font-size: .78rem; font-weight: 600; color: rgba(255, 255, 255, .75); padding: .2rem; }
+.sub-grid th.time { text-align: end; white-space: nowrap; padding-inline-end: .4rem; font-variant-numeric: tabular-nums; }
+.sub-cell {
+    width: 100%; min-width: 46px; height: 34px; border-radius: 6px; cursor: pointer;
+    border: 1.5px solid rgba(215, 249, 75, .45); background: transparent; color: var(--accent);
+    font: 700 .85rem var(--font-body); transition: background-color .12s ease, transform .12s ease;
+}
+.sub-cell:hover:not(:disabled) { background: rgba(215, 249, 75, .15); transform: scale(1.05); }
+.sub-cell[aria-pressed="true"] { background: var(--accent); color: var(--green-900); border-color: var(--accent); }
+.sub-cell:disabled { cursor: not-allowed; border-color: rgba(229, 72, 77, .35); background: rgba(229, 72, 77, .12); color: transparent; }
+.sub-cell.is-blocked:not([aria-pressed="true"]) { opacity: .35; cursor: not-allowed; }
+.sub-grid td.closed { background: rgba(255, 255, 255, .03); border-radius: 6px; }
+.sub-count { margin: .8rem 0 0; font-weight: 600; color: var(--accent); }
+.sub-done { margin-top: 1rem; }
+
 /* ---------- Contact ---------- */
 .contact-grid { display: grid; gap: 2.5rem; align-items: center; }
 @media (min-width: 900px) { .contact-grid { grid-template-columns: 1fr 1.2fr; } }

@@ -6,9 +6,11 @@
 $menu = [
     'dashboard'    => ['index.php', 'Tableau de bord'],
     'reservations' => ['reservations.php', 'Réservations'],
+    'subscriptions' => ['subscriptions.php', 'Abonnements'],
     'clients'      => ['clients.php', 'Clients'],
     'hours'        => ['hours.php', 'Horaires'],
 ];
+$pendingSubs = Subscription::pendingCount(); // pastille du menu
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -25,7 +27,7 @@ $menu = [
     <a class="brand" href="index.php">ELITE <strong>SOCCER</strong> <small>Admin</small></a>
     <nav class="menu">
         <?php foreach ($menu as $key => [$href, $label]): ?>
-            <a href="<?= e($href) ?>" class="<?= ($active ?? '') === $key ? 'active' : '' ?>"><?= e($label) ?></a>
+            <a href="<?= e($href) ?>" class="<?= ($active ?? '') === $key ? 'active' : '' ?>"><?= e($label) ?><?php if ($key === 'subscriptions' && $pendingSubs > 0): ?> <span class="menu-badge" title="Demandes en attente"><?= $pendingSubs ?></span><?php endif; ?></a>
         <?php endforeach; ?>
     </nav>
     <form method="post" action="logout.php" class="logout">
