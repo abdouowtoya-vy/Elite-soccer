@@ -1,0 +1,23 @@
+{
+    "name": "ELITE SOCCER",
+    "short_name": "Elite Soccer",
+    "description": "Complexe sportif à Nouakchott : réservez votre terrain de football en ligne.",
+    "lang": "fr",
+    "dir": "auto",
+    "id": "./",
+    "start_url": "./?source=app",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#062a1f",
+    "theme_color": "#062a1f",
+    "categories": ["sports"],
+    "icons": [
+        { "src": "assets/img/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "assets/img/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "assets/img/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Réserver", "url": "./?source=app#booking", "icons": [{ "src": "assets/img/app/icon-192.png", "sizes": "192x192" }] }
+    ]
+}

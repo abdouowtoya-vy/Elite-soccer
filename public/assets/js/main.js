@@ -155,6 +155,73 @@
         }
     }
 
+    /* ---------------- Application installable (PWA) ----------------
+       - Android / Chrome / Edge / Samsung : bouton « Installer » (vraie installation).
+       - iPhone / iPad (Safari) : le bouton explique « Partager → Sur l'écran d'accueil ».
+       - Rien n'apparaît si l'application est déjà installée ou si le visiteur
+         a fermé le bandeau (il reste le lien dans le pied de page). */
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+    (() => {
+        const banner = document.getElementById('install-banner');
+        if (!banner) return;
+        const installBtn = document.getElementById('install-btn');
+        const footerBtn = document.getElementById('footer-install');
+        const iosHelp = document.getElementById('install-ios');
+        const sub = document.getElementById('install-sub');
+        const DISMISS_KEY = 'eliteSoccerInstallDismissed';
+        const DISMISS_DAYS = 14;
+
+        const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        if (standalone) return;
+
+        const ua = navigator.userAgent;
+        const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isMobile = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+        let deferredPrompt = null;
+
+        const dismissedRecently = () => {
+            try { return Date.now() - Number(localStorage.getItem(DISMISS_KEY) || 0) < DISMISS_DAYS * 864e5; } catch { return false; }
+        };
+        const show = () => { banner.hidden = false; };
+        const hide = () => { banner.hidden = true; };
+
+        // Android & co : le navigateur signale que l'installation est possible.
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            footerBtn.hidden = false;
+            if (isMobile && !dismissedRecently()) setTimeout(show, 2500);
+        });
+
+        // iPhone / iPad : pas d'installation automatique, on explique comment faire.
+        if (isIOS) {
+            footerBtn.hidden = false;
+            installBtn.textContent = tr('app_how');
+            if (!dismissedRecently()) setTimeout(show, 2500);
+        }
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice.catch(() => null);
+                deferredPrompt = null;
+                hide();
+            } else {
+                sub.hidden = true;
+                iosHelp.hidden = false;
+                installBtn.hidden = true;
+            }
+        });
+        document.getElementById('install-close').addEventListener('click', () => {
+            hide();
+            try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* navigation privée */ }
+        });
+        footerBtn.addEventListener('click', show);
+        window.addEventListener('appinstalled', () => { hide(); footerBtn.hidden = true; });
+    })();
+
     /* ---------------- Abonnement mensuel ----------------
        1. heures par semaine (− / +) → prix proportionnel ;
        2. date de début → grille des créneaux libres les 4 semaines ;

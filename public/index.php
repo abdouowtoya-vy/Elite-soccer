@@ -49,7 +49,14 @@ $otherLang = is_rtl() ? 'fr' : 'ar';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e(t('meta.title')) ?></title>
     <meta name="description" content="<?= e(t('meta.description')) ?>">
-    <meta name="theme-color" content="#0b3d2e">
+    <meta name="theme-color" content="#062a1f">
+    <!-- Application installable (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/img/app/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Elite Soccer">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -353,9 +360,22 @@ $otherLang = is_rtl() ? 'fr' : 'ar';
 <footer class="site-footer">
     <div class="container footer-inner">
         <p class="brand brand-footer">ELITE <strong>SOCCER</strong></p>
+        <button type="button" class="footer-install" id="footer-install" hidden><?= e(t('app.footer')) ?></button>
         <p><?= e(t('footer.city')) ?> · © <?= date('Y') ?></p>
     </div>
 </footer>
+
+<!-- Bandeau « Installer l'application » (affiché par main.js quand c'est possible) -->
+<div class="install-banner" id="install-banner" role="dialog" aria-labelledby="install-title" hidden>
+    <img src="assets/img/app/icon-192.png" alt="" width="52" height="52">
+    <div class="install-text">
+        <p class="install-title" id="install-title"><?= e(t('app.title')) ?></p>
+        <p class="install-sub" id="install-sub"><?= e(t('app.sub')) ?></p>
+        <p class="install-ios" id="install-ios" hidden><?= t('app.ios_html') ?></p>
+    </div>
+    <button type="button" class="btn btn-accent install-btn" id="install-btn"><?= e(t('app.install')) ?></button>
+    <button type="button" class="install-close" id="install-close" aria-label="<?= e(t('app.close')) ?>">×</button>
+</div>
 
 <!-- Textes de l'interface pour main.js (données, non exécutées) -->
 <script type="application/json" id="i18n"><?= json_encode(js_translations(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>

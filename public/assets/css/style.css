@@ -498,6 +498,38 @@ html[dir="rtl"] #phone, html[dir="rtl"] #booking-date { text-align: right; }
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
 .footer-inner p { margin: 0; }
 .brand-footer { font-size: 1.5rem; }
+.footer-install {
+    background: transparent; border: 1px solid rgba(215, 249, 75, .5); color: var(--accent);
+    border-radius: 999px; padding: .45rem 1rem; font: 600 .88rem var(--font-body); cursor: pointer;
+}
+.footer-install:hover { background: rgba(215, 249, 75, .1); }
+
+/* ---------- Bandeau « Installer l'application » ---------- */
+.install-banner {
+    position: fixed; z-index: 60; inset-inline: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: .8rem;
+    max-width: 520px; margin-inline: auto; padding: .8rem .9rem;
+    background: var(--green-900); color: var(--white);
+    border: 1px solid rgba(215, 249, 75, .35); border-radius: 18px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+    animation: install-in .35s ease-out;
+}
+.install-banner[hidden] { display: none; }
+@keyframes install-in { from { transform: translateY(120%); opacity: 0; } }
+.install-banner img { flex-shrink: 0; border-radius: 12px; }
+.install-text { flex: 1; min-width: 0; }
+.install-text p { margin: 0; }
+.install-title { font-weight: 700; font-size: .95rem; line-height: 1.25; }
+.install-sub, .install-ios { font-size: .8rem; color: rgba(255, 255, 255, .7); margin-top: .15rem !important; line-height: 1.35; }
+.install-ios strong { color: var(--accent); }
+.install-btn { flex-shrink: 0; padding: .55rem 1rem; font-size: .9rem; }
+.install-btn[hidden], .footer-install[hidden] { display: none; }
+.install-close {
+    position: absolute; top: -10px; inset-inline-end: -6px; width: 28px; height: 28px; border-radius: 50%;
+    border: 0; background: var(--white); color: var(--green-900); font-size: 1.1rem; font-weight: 700; line-height: 1;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+}
+@media (prefers-reduced-motion: reduce) { .install-banner { animation: none; } }
 
 /* ---------- Apparition au défilement ---------- */
 .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }

@@ -123,6 +123,16 @@ return [
     'js.free_slot'      => 'متاح',
     'js.taken_slot'     => 'محجوز',
 
+    // --- التطبيق ---
+    'app.title'    => 'ثبّت تطبيق إيليت سوكر',
+    'app.sub'      => 'احجز بسرعة أكبر من شاشتك الرئيسية مباشرة.',
+    'app.install'  => 'تثبيت',
+    'app.how'      => 'كيف؟',
+    'app.close'    => 'إغلاق',
+    'app.footer'   => '📲 ثبّت التطبيق',
+    'app.ios_html' => 'اضغط على <strong>مشاركة</strong> <span aria-hidden="true">⬆️</span> أسفل سفاري، ثم <strong>«إضافة إلى الشاشة الرئيسية»</strong>.',
+    'js.app_how'   => 'كيف؟',
+
     // --- الاتصال ---
     'contact.eyebrow'    => 'اتصل بنا',
     'contact.title'      => 'تواصل معنا وزرنا',

@@ -23,3 +23,12 @@ DirectoryIndex index.php
     ExpiresByType image/png "access plus 30 days"
     ExpiresByType image/svg+xml "access plus 30 days"
 </IfModule>
+
+# Application installable (PWA)
+AddType application/manifest+json .webmanifest
+<Files "sw.js">
+    # Le service worker doit toujours être relu pour que les mises à jour arrivent.
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache"
+    </IfModule>
+</Files>

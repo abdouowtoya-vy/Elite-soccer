@@ -122,6 +122,16 @@ return [
     'js.free_slot'      => 'Libre',
     'js.taken_slot'     => 'Pris',
 
+    // --- Application installable ---
+    'app.title'    => 'Installer l’application ELITE SOCCER',
+    'app.sub'      => 'Réservez plus vite, directement depuis votre écran d’accueil.',
+    'app.install'  => 'Installer',
+    'app.how'      => 'Comment ?',
+    'app.close'    => 'Fermer',
+    'app.footer'   => '📲 Installer l’application',
+    'app.ios_html' => 'Touchez <strong>Partager</strong> <span aria-hidden="true">⬆️</span> en bas de Safari, puis <strong>« Sur l’écran d’accueil »</strong>.',
+    'js.app_how'   => 'Comment ?',
+
     // --- Contact ---
     'contact.eyebrow'    => 'Contact',
     'contact.title'      => 'Nous contacter & nous trouver',
