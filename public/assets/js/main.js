@@ -172,6 +172,7 @@
         const installBtn = document.getElementById('install-btn');
         const footerBtn = document.getElementById('footer-install');
         const iosHelp = document.getElementById('install-ios');
+        const menuHelp = document.getElementById('install-menu');
         const sub = document.getElementById('install-sub');
         const DISMISS_KEY = 'eliteSoccerInstallDismissed';
         const DISMISS_DAYS = 14;
@@ -195,6 +196,11 @@
             e.preventDefault();
             deferredPrompt = e;
             footerBtn.hidden = false;
+            installBtn.textContent = tr('app_install');
+            installBtn.hidden = false;
+            sub.hidden = false;
+            iosHelp.hidden = true;
+            if (menuHelp) menuHelp.hidden = true;
             if (isMobile && !dismissedRecently()) setTimeout(show, 2500);
         };
         window.addEventListener('beforeinstallprompt', onInstallPrompt);
@@ -206,17 +212,29 @@
             footerBtn.hidden = false;
             installBtn.textContent = tr('app_how');
             if (!dismissedRecently()) setTimeout(show, 2500);
+        } else if (isMobile) {
+            // Navigateurs mobiles sans installation automatique (Brave, Firefox, Opera…),
+            // ou installation déjà proposée puis refusée : on explique le menu du navigateur.
+            setTimeout(() => {
+                if (deferredPrompt) return;
+                footerBtn.hidden = false;
+                installBtn.textContent = tr('app_how');
+                if (!dismissedRecently()) show();
+            }, 4000);
         }
 
         installBtn.addEventListener('click', async () => {
             if (deferredPrompt) {
-                deferredPrompt.prompt();
-                await deferredPrompt.userChoice.catch(() => null);
+                const prompt = deferredPrompt;
                 deferredPrompt = null;
+                try {
+                    await prompt.prompt();
+                    await prompt.userChoice;
+                } catch { /* fenêtre déjà affichée ou refusée */ }
                 hide();
             } else {
                 sub.hidden = true;
-                iosHelp.hidden = false;
+                (isIOS || !menuHelp ? iosHelp : menuHelp).hidden = false;
                 installBtn.hidden = true;
             }
         });

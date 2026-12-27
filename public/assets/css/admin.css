@@ -348,3 +348,7 @@ th.actions-col { text-align: right; }
 }
 .sub-actions { justify-content: flex-start; }
 td.actions:empty { display: none; }
+
+/* iPhone (Safari) : champs date limités à la largeur de leur cadre. */
+input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+input[type="date"]::-webkit-date-and-time-value { text-align: start; margin: 0; }

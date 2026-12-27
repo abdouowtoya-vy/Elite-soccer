@@ -329,6 +329,7 @@ export function HomePage({ lang, today, year, sub }: HomePageProps) {
             <p className="install-sub" id="install-sub">{tt('app.sub')}</p>
             {/* Texte de traduction de confiance contenant un peu de HTML (<strong>). */}
             <p className="install-ios" id="install-ios" hidden dangerouslySetInnerHTML={{ __html: tt('app.ios_html') }}></p>
+            <p className="install-ios" id="install-menu" hidden dangerouslySetInnerHTML={{ __html: tt('app.menu_html') }}></p>
           </div>
           <button type="button" className="btn btn-accent install-btn" id="install-btn">{tt('app.install')}</button>
           <button type="button" className="install-close" id="install-close" aria-label={tt('app.close')}>×</button>

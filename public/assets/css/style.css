@@ -283,6 +283,13 @@ html[dir="rtl"] .carousel-progress span { transform-origin: right center; }
 .input:focus { outline: none; border-color: var(--accent); }
 .input::placeholder { color: rgba(255, 255, 255, .4); }
 input[type="date"].input { color-scheme: dark; }
+/* iPhone (Safari) : le champ date garde sinon une largeur propre et déborde de son cadre. */
+input[type="date"].input {
+    -webkit-appearance: none; appearance: none;
+    display: block; min-width: 0; max-width: 100%; min-height: 3.2rem;
+}
+input[type="date"].input::-webkit-date-and-time-value { text-align: start; margin: 0; }
+.booking > *, .booking-step, .subscription-form > * { min-width: 0; }
 .date-label { margin: .6rem 0 0; color: var(--accent); font-weight: 600; }
 .date-label::first-letter { text-transform: uppercase; }
 
