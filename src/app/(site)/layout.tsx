@@ -45,14 +45,14 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href={fonts} rel="stylesheet" precedence="default" />
-        <link rel="stylesheet" href="/assets/css/style.css" precedence="default" />
+        <link rel="stylesheet" href={`/assets/css/style.css?v=${process.env.ASSET_VERSION}`} precedence="default" />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
       </head>
       <body>
         {children}
         {/* Textes de l'interface pour main.js (données, non exécutées) */}
         <script type="application/json" id="i18n" dangerouslySetInnerHTML={{ __html: safeJson(jsTranslations(lang)) }} />
-        <Script src="/assets/js/main.js" strategy="afterInteractive" nonce={nonce} />
+        <Script src={`/assets/js/main.js?v=${process.env.ASSET_VERSION}`} strategy="afterInteractive" nonce={nonce} />
       </body>
     </html>
   );

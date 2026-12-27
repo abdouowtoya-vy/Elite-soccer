@@ -1,4 +1,14 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { NextConfig } from 'next';
+
+// Empreinte des CSS/JS du site, ajoutée à leur adresse (?v=…) : quand un fichier
+// change, l'adresse change et les téléphones téléchargent la nouvelle version
+// au lieu de garder l'ancienne en cache (7 jours).
+const assetVersion = createHash('sha256')
+  .update(['css/style.css', 'css/admin.css', 'js/main.js', 'js/admin.js'].map((f) => readFileSync(`public/assets/${f}`)).join('\n'))
+  .digest('hex')
+  .slice(0, 10);
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -10,6 +20,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: { ASSET_VERSION: assetVersion },
   // Images déjà optimisées : pas de service d'optimisation (évite tout coût).
   images: { unoptimized: true },
   async headers() {

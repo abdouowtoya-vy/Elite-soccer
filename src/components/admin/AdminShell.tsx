@@ -18,11 +18,11 @@ export function AdminHtml({ nonce, bodyClass, children }: { nonce: string; bodyC
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href={FONTS} rel="stylesheet" precedence="default" />
-        <link rel="stylesheet" href="/assets/css/admin.css" precedence="default" />
+        <link rel="stylesheet" href={`/assets/css/admin.css?v=${process.env.ASSET_VERSION}`} precedence="default" />
       </head>
       <body className={bodyClass}>
         {children}
-        <Script src="/assets/js/admin.js" strategy="afterInteractive" nonce={nonce} />
+        <Script src={`/assets/js/admin.js?v=${process.env.ASSET_VERSION}`} strategy="afterInteractive" nonce={nonce} />
       </body>
     </html>
   );

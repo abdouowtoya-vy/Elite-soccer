@@ -93,8 +93,8 @@ test('abonnement : prix proportionnel, demande, lien WhatsApp de paiement', asyn
   await page.click('#sub-minus');
   await expect(page.locator('.sub-cell').first()).toBeVisible();
   const free = page.locator('.sub-cell:not([disabled])');
-  await free.nth(5).click();
-  await free.nth(30).click();
+  await free.first().click();
+  await free.last().click();
   await page.fill('#sub-name', 'Équipe E2E');
   await page.fill('#sub-phone', '44556677');
   await page.click('#sub-submit');
