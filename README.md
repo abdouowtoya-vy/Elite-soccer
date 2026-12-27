@@ -1,61 +1,85 @@
 # ELITE SOCCER
 
-Site web du complexe sportif ELITE SOCCER à Nouakchott : présentation des installations,
-réservation en ligne du terrain, notifications WhatsApp et espace administrateur.
+Site web du complexe sportif ELITE SOCCER à Nouakchott. Il présente les installations, permet de
+réserver le terrain en ligne et de demander un abonnement mensuel, et propose un espace
+administrateur (réservations, abonnements, clients, horaires). Il fonctionne en français et en
+arabe et s'installe comme une application (PWA).
 
-Conception détaillée (cahier des charges, architecture, base de données, fonctionnement) :
-[docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md)
+**Version 2 :** Next.js + TypeScript, base Supabase et hébergement Cloudflare Workers.
+Tout est sur des offres **gratuites**, sans carte bancaire. L'ancienne version PHP/MySQL est
+conservée, intacte, dans [`legacy-php/`](legacy-php/).
 
-## Prérequis
+| Document | Contenu |
+|---|---|
+| [MIGRATION_REPORT.md](MIGRATION_REPORT.md) | Rapport de migration : ce qui a changé, tests, points restants |
+| [docs/DEPLOIEMENT_GRATUIT.md](docs/DEPLOIEMENT_GRATUIT.md) | Mise en ligne pas à pas (Supabase Free + Cloudflare Workers Free) |
+| [docs/MIGRATION_DONNEES.md](docs/MIGRATION_DONNEES.md) | Reprise des données MySQL, sauvegardes, retour arrière |
+| [docs/CAHIER_DES_CHARGES.md](docs/CAHIER_DES_CHARGES.md) | Conception d'origine (règles métier) |
 
-- PHP 8.1 ou plus récent, avec `pdo_mysql` (`curl` recommandé pour WhatsApp)
-- MySQL 5.7+ / 8.x ou MariaDB 10.3+
-- Apache ou Nginx, avec HTTPS (obligatoire en production)
+## Technologies
 
-## Installation
+| Rôle | Outil | Coût |
+|---|---|---|
+| Site et API | Next.js 16 (App Router), React 19, TypeScript strict | gratuit |
+| Hébergement | Cloudflare Workers Free via OpenNext | gratuit (100 000 requêtes/jour) |
+| Base de données et connexion admin | Supabase Free (PostgreSQL + Auth) | gratuit (500 Mo) |
+| Notifications au propriétaire | Web Push (standard du navigateur, clés VAPID) | gratuit |
+| Paiement des abonnements | lien WhatsApp `wa.me` (capture d'écran envoyée à la main) | gratuit |
+| Sauvegardes | GitHub Actions (dépôt public) | gratuit |
+
+## Démarrer en local
+
+Prérequis : Node.js 22 ou plus récent et un projet Supabase (celui de test, ou une pile locale).
 
 ```bash
-# 1. Base de données
-mysql -u root -p -e "CREATE DATABASE elite_soccer CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-  CREATE USER 'elite_soccer'@'localhost' IDENTIFIED BY 'un-mot-de-passe-fort';
-  GRANT SELECT, INSERT, UPDATE, DELETE ON elite_soccer.* TO 'elite_soccer'@'localhost';"
-mysql -u root -p elite_soccer < database/schema.sql
-#    (base créée avec une version précédente : appliquer aussi database/migrations/*.sql)
-
-# 2. Configuration
-cp config/config.example.php config/config.php
-#    puis renseigner : base de données, coordonnées, lien Google Maps, WhatsApp
-
-# 3. Compte administrateur
-php bin/create_admin.php proprietaire
+npm install
+cp .env.example .env.local      # puis remplir les valeurs (voir docs/DEPLOIEMENT_GRATUIT.md)
+npm run vapid                   # génère les clés Web Push à coller dans .env.local
+npm run dev                     # http://localhost:3000  — admin : /admin
 ```
 
-4. **Racine web** : faire pointer le domaine sur le dossier `public/`.
-   Si l'hébergeur ne le permet pas, envoyer tout le projet : le fichier `.htaccess` à la racine
-   redirige vers `public/` et bloque `config/`, `src/`, `database/`…
-5. **Photos** : déposer `terrain.jpg`, `cafe.jpg`, `cabines.jpg`, `toilettes.jpg` dans
-   `public/assets/img/` (une photo par installation, format paysage).
-6. **Google Maps** : sur Google Maps, rechercher le complexe › Partager › Intégrer une carte,
-   copier l'adresse du `src` dans `contact.map_embed`.
-7. **WhatsApp** : suivre la section « Mise en place côté Meta » du cahier des charges, puis
-   passer `whatsapp.enabled` à `true`.
+Les tables se créent en exécutant, dans l'ordre, les fichiers de `supabase/migrations/`
+(éditeur SQL de Supabase).
 
-Test en local : `cd public && php -S localhost:8000` puis ouvrir http://localhost:8000
-(admin : http://localhost:8000/admin/).
+## Commandes
 
-## Utilisation
-
-| Adresse | Rôle |
+| Commande | Rôle |
 |---|---|
-| `/` | Site public : accueil, installations, réservation, contact |
-| `/admin/` | Tableau de bord du propriétaire |
+| `npm run dev` | serveur de développement |
+| `npm run build` / `npm start` | version de production (Node) |
+| `npm run lint` / `npm run typecheck` | contrôle du code |
+| `npm test` | tests unitaires (règles de réservation, prix, chiffrement Web Push, traductions) |
+| `npm run test:integration` | tests sur une base **locale** : double réservation, RLS, validation d'abonnement… |
+| `npm run test:e2e` | tests dans le navigateur (Chromium), ordinateur et mobile |
+| `npm run preview` | construit et lance la version Cloudflare en local (moteur workerd) |
+| `npm run deploy` | met en ligne sur Cloudflare (**seulement après accord**) |
 
-Dans l'admin : **Tableau de bord** (planning du jour, cliquer un créneau libre pour l'ajouter,
-un créneau occupé pour le modifier), **Réservations** (liste, filtres, annulation),
-**Clients**, **Horaires**.
+Les tests d'intégration et E2E refusent toute base qui n'est pas sur `localhost` / `127.0.0.1`,
+pour ne jamais toucher aux vraies données.
 
-## Sécurité
+## Organisation
 
-- `config/config.php` contient les secrets : ne jamais le publier ni le versionner.
-- Activer la redirection HTTPS dans `public/.htaccess` une fois le certificat installé.
-- Sauvegarder la base régulièrement (`mysqldump elite_soccer > sauvegarde.sql`).
+```text
+src/app/            pages (site, admin, connexion) et API (src/app/api/…)
+src/features/       règles métier : réservation, abonnements, admin, connexion
+src/services/       notifications : Web Push, WhatsApp Cloud (désactivé)
+src/lib/            dates (fuseau Nouakchott), téléphone, sécurité HTTP, clients Supabase
+src/i18n/           traductions fr / ar
+src/proxy.ts        en-têtes de sécurité (CSP), jeton CSRF, langue, session admin
+public/             CSS, JS, images, manifeste, service worker (repris de la version PHP)
+supabase/migrations schéma PostgreSQL, contraintes, sécurité RLS, fonctions atomiques
+scripts/migration/  reprise des données MySQL → Supabase
+tests/              unit / integration / e2e
+legacy-php/         ancienne version PHP (conservée)
+```
+
+## Sécurité, en bref
+
+- Aucun secret dans le dépôt : `.env.local` et `.dev.vars` sont ignorés par git ;
+  en ligne, les secrets sont des « secrets » Cloudflare.
+- La clé `service_role` de Supabase reste sur le serveur. Le navigateur ne parle jamais
+  directement à la base, et toutes les tables refusent l'accès public (RLS).
+- La double réservation est impossible : un index unique dans PostgreSQL l'empêche,
+  même pour deux demandes envoyées à la même seconde.
+- Admin : compte Supabase Auth (e-mail + mot de passe), vérifié côté serveur à chaque page
+  et à chaque action. 5 essais maximum par 15 minutes, déconnexion après 2 h d'inactivité.
