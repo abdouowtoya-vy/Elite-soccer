@@ -283,12 +283,25 @@ html[dir="rtl"] .carousel-progress span { transform-origin: right center; }
 .input:focus { outline: none; border-color: var(--accent); }
 .input::placeholder { color: rgba(255, 255, 255, .4); }
 input[type="date"].input { color-scheme: dark; }
-/* iPhone (Safari) : le champ date garde sinon une largeur propre et déborde de son cadre. */
-input[type="date"].input {
-    -webkit-appearance: none; appearance: none;
-    display: block; min-width: 0; max-width: 100%; min-height: 3.2rem;
+/* Champ date : le cadre visible (.date-display) est dessiné par le site ; le vrai
+   champ du navigateur est posé par-dessus, invisible. Sa largeur propre (iPhone,
+   certains Android) ne peut donc plus faire déborder le cadre. */
+.date-field { position: relative; width: 100%; min-width: 0; overflow: hidden; border-radius: var(--radius-sm); }
+.date-display {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    min-height: 3.2rem; pointer-events: none; user-select: none;
 }
-input[type="date"].input::-webkit-date-and-time-value { text-align: start; margin: 0; }
+.date-display::after {
+    content: ""; flex: none; width: 20px; height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d7f94b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='2'/%3E%3Cpath d='M16 2.5v4M8 2.5v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.date-native {
+    position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0;
+    margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer;
+    -webkit-appearance: none; appearance: none; font-size: 16px; color-scheme: dark;
+}
+.date-native::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
+.date-field:focus-within .date-display { border-color: var(--accent); }
 .booking > *, .booking-step, .subscription-form > * { min-width: 0; }
 .date-label { margin: .6rem 0 0; color: var(--accent); font-weight: 600; }
 .date-label::first-letter { text-transform: uppercase; }
@@ -498,7 +511,8 @@ html[dir="rtl"] .my-bookings h3 { font-size: 1.4rem; }
 html[dir="rtl"] .hero-title, html[dir="rtl"] .brand, html[dir="rtl"] .facility-count { direction: ltr; }
 html[dir="rtl"] .main-nav a:not(.btn)::after { left: 100%; right: 0; transition: left .25s ease; }
 html[dir="rtl"] .main-nav a:not(.btn):hover::after { left: 0; }
-html[dir="rtl"] #phone, html[dir="rtl"] #booking-date { text-align: right; }
+html[dir="rtl"] #phone { text-align: right; }
+html[dir="rtl"] .date-display { flex-direction: row-reverse; }
 
 /* ---------- Pied de page ---------- */
 .site-footer { background: var(--green-900); color: rgba(255, 255, 255, .6); padding: 2rem 0; font-size: .9rem; }

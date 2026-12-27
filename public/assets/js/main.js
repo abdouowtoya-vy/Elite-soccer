@@ -155,6 +155,25 @@
         }
     }
 
+    /* ---------------- Champs date ----------------
+       Le cadre affiché est une boîte du site ; le vrai champ (invisible) est
+       par-dessus. On recopie la date choisie et on ouvre le calendrier au clic. */
+    document.querySelectorAll('.date-field').forEach((field) => {
+        const input = field.querySelector('input[type="date"]');
+        const display = field.querySelector('.date-display');
+        if (!input || !display) return;
+        const render = () => {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input.value);
+            display.textContent = m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+        };
+        input.addEventListener('input', render);
+        input.addEventListener('change', render);
+        input.addEventListener('click', () => {
+            try { if (typeof input.showPicker === 'function') input.showPicker(); } catch { /* déjà ouvert */ }
+        });
+        render();
+    });
+
     /* ---------------- Application installable (PWA) ----------------
        - Android / Chrome / Edge / Samsung : bouton « Installer » (vraie installation).
        - iPhone / iPad (Safari) : le bouton explique « Partager → Sur l'écran d'accueil ».

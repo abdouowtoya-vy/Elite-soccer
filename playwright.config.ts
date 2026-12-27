@@ -17,5 +17,5 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions: { executablePath: chromium } } },
     { name: 'mobile', use: { ...devices['Pixel 7'], launchOptions: { executablePath: chromium } } },
   ],
-  webServer: process.env.E2E_BASE_URL ? undefined : { command: 'npm run start -- -p 3100', url: 'http://127.0.0.1:3100/offline.html', reuseExistingServer: true, timeout: 120_000 },
+  webServer: process.env.E2E_BASE_URL ? undefined : { command: 'node scripts/start-local-test.mjs 3100', url: 'http://127.0.0.1:3100/offline.html', reuseExistingServer: true, timeout: 120_000 },
 });

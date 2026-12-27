@@ -12,15 +12,20 @@ async function noHorizontalScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
-/** Choisit un créneau libre (dans 2 à 20 jours) pour éviter les conflits entre exécutions. */
+/** Choisit le premier créneau libre à partir de J+offset (les exécutions précédentes en occupent). */
 async function pickFreeSlot(page: Page, offset: number) {
-  const d = new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
-  await page.fill('#booking-date', d);
-  await page.dispatchEvent('#booking-date', 'change');
-  const slot = page.locator('#slots .slot:not([disabled])').first();
-  await expect(slot).toBeVisible();
-  await slot.click();
-  return d;
+  for (let o = offset; o < offset + 25; o++) {
+    const d = new Date(Date.now() + o * 86400000).toISOString().slice(0, 10);
+    await page.fill('#booking-date', d);
+    await page.dispatchEvent('#booking-date', 'change');
+    await expect(page.locator('#slots .slot').first()).toBeVisible();
+    const slot = page.locator('#slots .slot:not([disabled])').first();
+    if (await slot.count()) {
+      await slot.click();
+      return d;
+    }
+  }
+  throw new Error('Aucun créneau libre trouvé');
 }
 
 test('réserver puis annuler depuis le même appareil ; un autre visiteur ne voit rien', async ({ page, browser }, info) => {

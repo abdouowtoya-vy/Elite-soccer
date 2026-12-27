@@ -8,7 +8,7 @@
    Changer CACHE_VERSION à chaque mise à jour importante des fichiers.
    ===================================================================== */
 
-const CACHE_VERSION = 'elite-soccer-v4';
+const CACHE_VERSION = 'elite-soccer-v5';
 const PRECACHE = [
     'offline.html',
     'assets/css/style.css',

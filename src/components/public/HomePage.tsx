@@ -6,7 +6,7 @@
  */
 import { site } from '@/config/site';
 import { isRtl, t, type Lang } from '@/i18n';
-import { addDays, formatPrice } from '@/lib/time';
+import { addDays, formatDmy, formatPrice } from '@/lib/time';
 
 export interface HomePageProps {
   lang: Lang;
@@ -144,7 +144,12 @@ export function HomePage({ lang, today, year, sub }: HomePageProps) {
                 {/* Étape 1 : date */}
                 <div className="booking-step">
                   <label className="step-label" htmlFor="booking-date"><span>1</span> {tt('book.step1')}</label>
-                  <input type="date" id="booking-date" className="input" dir="ltr" defaultValue={today} min={today} max={maxDate} />
+                  {/* Boîte dessinée par le site + vrai champ date invisible par-dessus :
+                      le cadre ne peut pas déborder, quel que soit le téléphone. */}
+                  <div className="date-field">
+                    <span className="input date-display" dir="ltr" aria-hidden="true">{formatDmy(today)}</span>
+                    <input type="date" id="booking-date" className="date-native" dir="ltr" defaultValue={today} min={today} max={maxDate} />
+                  </div>
                   <p className="date-label" id="date-label" aria-live="polite"></p>
                 </div>
 
@@ -231,7 +236,10 @@ export function HomePage({ lang, today, year, sub }: HomePageProps) {
                   <form className="subscription-form" id="sub-form" noValidate>
                     <div className="sub-field-start">
                       <label className="step-label" htmlFor="sub-start"><span>1</span> {tt('sub.step_start')}</label>
-                      <input type="date" id="sub-start" className="input" dir="ltr" defaultValue={addDays(today, 1)} min={today} max={maxDate} />
+                      <div className="date-field">
+                        <span className="input date-display" dir="ltr" aria-hidden="true">{formatDmy(addDays(today, 1))}</span>
+                        <input type="date" id="sub-start" className="date-native" dir="ltr" defaultValue={addDays(today, 1)} min={today} max={maxDate} />
+                      </div>
                       <p className="date-label" id="sub-period" aria-live="polite"></p>
                     </div>
 
