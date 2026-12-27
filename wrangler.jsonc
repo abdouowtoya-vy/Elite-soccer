@@ -1,0 +1,19 @@
+{
+  // Cloudflare Workers — offre GRATUITE (100 000 requêtes / jour, aucun coût).
+  // Les secrets se déclarent avec : npx wrangler secret put NOM
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "elite-soccer",
+  "main": "worker.ts",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "elite-soccer" }],
+  "workers_dev": true,
+  "preview_urls": true,
+  // Tâche planifiée gratuite : garde Supabase actif + relance des notifications.
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "observability": { "enabled": true },
+  "vars": {
+    "WHATSAPP_ENABLED": "false"
+  }
+}

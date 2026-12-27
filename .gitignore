@@ -7,3 +7,19 @@ config/config.php
 Thumbs.db
 .idea/
 .vscode/
+
+# Next.js / Cloudflare / Node
+node_modules/
+.next/
+.open-next/
+.wrangler/
+next-env.d.ts
+*.tsbuildinfo
+# Secrets locaux : ne jamais publier
+.env
+.env.local
+.env.*.local
+.dev.vars
+# Résultats de tests
+test-results/
+playwright-report/

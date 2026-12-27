@@ -1,0 +1,20 @@
+# En-têtes des fichiers statiques servis directement par Cloudflare (Workers Assets).
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+
+# Le service worker doit toujours être relu pour que les mises à jour arrivent.
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+
+/admin-manifest.webmanifest
+  Content-Type: application/manifest+json
+
+/assets/*
+  Cache-Control: public, max-age=604800
