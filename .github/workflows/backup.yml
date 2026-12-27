@@ -1,0 +1,61 @@
+# Sauvegarde hebdomadaire GRATUITE de la base Supabase (l'offre Free n'en fait pas).
+# - pg_dump chiffré avec GPG (le dépôt est public : seul le détenteur de la clé
+#   privée peut lire la sauvegarde) ;
+# - conservé 90 jours comme « artifact » GitHub Actions (gratuit, dépôt public).
+# Secrets à créer dans GitHub > Settings > Secrets and variables > Actions :
+#   SUPABASE_DB_URL     chaîne de connexion « Session pooler » (Supabase > Connect)
+#   BACKUP_GPG_PUBLIC_KEY  clé publique GPG (armor) du responsable
+# Sans ces secrets, la tâche ne fait rien.
+name: Sauvegarde Supabase
+
+on:
+  schedule:
+    - cron: '0 3 * * 1' # chaque lundi à 03:00 UTC (Nouakchott)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_GPG_PUBLIC_KEY: ${{ secrets.BACKUP_GPG_PUBLIC_KEY }}
+    steps:
+      - name: Vérifier la configuration
+        id: cfg
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_GPG_PUBLIC_KEY" ]; then
+            echo "Secrets absents : sauvegarde ignorée."; echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Installer pg_dump 17 (version de Supabase)
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Exporter et chiffrer
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          echo "$BACKUP_GPG_PUBLIC_KEY" | gpg --batch --import
+          RECIPIENT=$(gpg --list-keys --with-colons | awk -F: '/^pub/{getline; print $10; exit}')
+          FILE="elite-soccer-$(date -u +%F).dump"
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner --no-privileges --schema=public --schema=auth "$SUPABASE_DB_URL" -f "$FILE"
+          gpg --batch --yes --trust-model always --encrypt --recipient "$RECIPIENT" --output "$FILE.gpg" "$FILE"
+          shred -u "$FILE"
+          ls -la "$FILE.gpg"
+      - name: Conserver la sauvegarde chiffrée (90 jours)
+        if: steps.cfg.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sauvegarde-supabase
+          path: '*.dump.gpg'
+          retention-days: 90
+          if-no-files-found: error
